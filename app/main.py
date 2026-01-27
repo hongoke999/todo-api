@@ -24,10 +24,15 @@ class Todo(TodoBase):
     """Schema for todo response - includes ID"""
     id:int
 
-class Config:
-    # Allows Pydantic to work with ORM models 
-    from_attributes = True
+    class Config:
+        # Allows Pydantic to work with ORM models 
+        from_attributes = True
 
+# In-memory storage
+todos: dict[int, Todo] = {}
+todo_id_counter = 1
+
+#Root endpoint
 @app.get("/")
 def read_root():
     return {"message": "Welcome to Todo API"}
