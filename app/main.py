@@ -1,4 +1,4 @@
-from fastapi import FastAPI 
+from fastapi import FastAPI, HTTPException 
 from pydantic import BaseModel, Field
 from typing import Optional
 
@@ -49,7 +49,9 @@ def read_root():
         }
     }
 
-# CREATE
+#-----------------------------------------------------------------
+# CREATE Operation Implementation
+#-----------------------------------------------------------------
 @app.post("/todos", response_model=Todo, status_code=201)
 def create_todo(todo: TodoCreate):
     """
@@ -76,3 +78,44 @@ def create_todo(todo: TodoCreate):
     todo_id_counter += 1
 
     return new_todo
+
+#-----------------------------------------------------------------
+# READ Operations Implementation
+#-----------------------------------------------------------------
+@app.get("/todos", response_model=list[Todo])
+def get_all_todos(
+    completed: Optional[bool] = None,
+    skip: int = 0,
+    limit: int = 10
+):
+    """
+    Get all todos with optional filtering
+    
+    - **completed**: Filter by completion status (optional)
+    - **skip**: Number of items to skip (pagination)
+    - **limit**: Maximum number of items to return
+    """
+    # Get all todos as a list
+    all_todos = list(todos.values())
+
+    # Filter by completed status if provided
+    if completed is not None:
+        all_todos = [todo for todo in all_todos if todo.completed == completed]
+
+    # Apply pagination
+    return all_todos[skip:skip + limit]
+
+@app.get("/todos/{todo_id}", response_model=Todo)
+def get_todo(todo_id: int):
+    """
+    Get a specific todo by ID
+    
+    - **todo_id**: The ID of the todo to retrieve
+    """
+    if todo_id not in todos:
+        raise HTTPException(
+            status_code=404,
+            detail=f"Todo with id {todo_id} not found"
+        )
+    return todos[todo_id]
+
