@@ -151,3 +151,25 @@ def update_todo(todo_id: int, todo_update: TodoUpdate):
     todos[todo_id] = updated_todo 
 
     return updated_todo
+
+#-----------------------------------------------------------------
+# DELETE Operation Implementation
+#-----------------------------------------------------------------
+
+@app.delete("/todos/{todo_id}", status_code=204)
+def delete_todo(todo_id: int):
+    """
+    Delete a todo
+    
+    - **todo_id**: The ID of the todo to delete
+    """
+    if todo_id not in todos:
+        raise HTTPException(
+            status_code=404,
+            detail=f"Todo with id {todo_id} not found"
+        )    
+    
+    del todos[todo_id]
+
+    # 204 No Content - successful deletion with no response body
+    return None
