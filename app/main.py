@@ -119,3 +119,35 @@ def get_todo(todo_id: int):
         )
     return todos[todo_id]
 
+#-----------------------------------------------------------------
+# UPDATE Operation Implementation
+#-----------------------------------------------------------------
+
+@app.put("/todos/{todo_id}", response_model=Todo)
+def update_todo(todo_id: int, todo_update: TodoUpdate):
+    """
+    Update an existing todo
+    
+    - **todo_id**: The ID of the todo to update
+    - **title**: New title (optional)
+    - **description**: New description (optional)
+    - **completed**: New completion status (optional)
+    """
+    if todo_id not in todos:
+        raise HTTPException(
+            status_code=404,
+            detail=f"Todo with id {todo_id} not found"
+        )
+
+    existing_todo = todos[todo_id]
+    
+    # Get only the fields that were actually provided (not None)
+    update_data = todo_update.model_dump(exclude_unset=True)
+
+    # Create updated todo by copying existing and applying updates
+    updated_todo = existing_todo.model_copy(update=update_data)
+
+    # Store the updated todo
+    todos[todo_id] = updated_todo 
+
+    return updated_todo
